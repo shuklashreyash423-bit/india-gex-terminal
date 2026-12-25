@@ -51,42 +51,78 @@ except Exception:  # pragma: no cover
     st_autorefresh = None
 
 # ---------------------------------------------------------------------------
-# Dark Terminal Palette (#05070a / #0b0f17 / #1e293b)
+# Refined Slate-Dark Palette (Koyfin / Bloomberg inspired)
 # ---------------------------------------------------------------------------
+NSE_HOLIDAYS_2026: Dict[str, str] = {
+    "2026-01-26": "REPUBLIC DAY",
+    "2026-03-03": "HOLI",
+    "2026-03-26": "SHRI RAM NAVAMI",
+    "2026-03-31": "SHRI MAHAVIR JAYANTI",
+    "2026-04-03": "GOOD FRIDAY",
+    "2026-04-14": "DR. AMBEDKAR JAYANTI",
+    "2026-05-01": "MAHARASHTRA DAY",
+    "2026-05-28": "BAKRI ID",
+    "2026-06-26": "MUHARRAM",
+    "2026-09-14": "GANESH CHATURTHI",
+    "2026-10-02": "GANDHI JAYANTI",
+    "2026-10-20": "DUSSEHRA",
+    "2026-11-10": "DIWALI BALIPRATIPADA",
+    "2026-11-24": "GURUNANAK JAYANTI",
+    "2026-12-25": "CHRISTMAS",
+}
+
+
+def get_market_status(dt: Optional[Any] = None) -> Tuple[bool, str]:
+    """Return (is_open, label) with real NSE holiday, weekend, and session checks."""
+    from datetime import time as dtime
+    cur = dt or now_ist()
+    date_key = cur.strftime("%Y-%m-%d")
+    if date_key in NSE_HOLIDAYS_2026:
+        return False, f"CLOSED · {NSE_HOLIDAYS_2026[date_key]}"
+    if cur.weekday() >= 5:
+        return False, "CLOSED · WEEKEND"
+    t = cur.time()
+    if t < dtime(9, 15):
+        return False, "CLOSED · PRE-MARKET"
+    if t > dtime(15, 30):
+        return False, "CLOSED · POST-MARKET"
+    return True, "LIVE · NSE OPEN"
+
+
 FAVICON_SVG = (
     "data:image/svg+xml,"
     "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
-    "%3Crect width='32' height='32' rx='7' fill='%230b0f17' stroke='%2306b6d4' stroke-width='2'/%3E"
-    "%3Crect x='6' y='18' width='4' height='8' rx='1.5' fill='%23f43f5e'/%3E"
-    "%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%2306b6d4'/%3E"
-    "%3Crect x='22' y='6' width='4' height='20' rx='1.5' fill='%2300e676'/%3E"
+    "%3Crect width='32' height='32' rx='6' fill='%2311161f' stroke='%231f2937' stroke-width='2'/%3E"
+    "%3Crect x='6' y='18' width='4' height='8' rx='1' fill='%23ef4444'/%3E"
+    "%3Crect x='14' y='12' width='4' height='14' rx='1' fill='%2360a5fa'/%3E"
+    "%3Crect x='22' y='6' width='4' height='20' rx='1' fill='%2310b981'/%3E"
     "%3C/svg%3E"
 )
 
 BRAND_ICON_SVG = (
-    '<svg width="18" height="18" viewBox="0 0 32 32" fill="none" '
+    '<svg width="16" height="16" viewBox="0 0 32 32" fill="none" '
     'xmlns="http://www.w3.org/2000/svg" style="display:block;flex-shrink:0;">'
-    '<rect width="32" height="32" rx="7" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>'
-    '<rect x="6.5" y="18" width="4.2" height="8" rx="1.5" fill="#ff1744"/>'
-    '<rect x="13.9" y="11.5" width="4.2" height="14.5" rx="1.5" fill="#06b6d4"/>'
-    '<rect x="21.3" y="6" width="4.2" height="20" rx="1.5" fill="#00e676"/>'
+    '<rect width="32" height="32" rx="6" fill="#151c27" stroke="#1f2937" stroke-width="1.5"/>'
+    '<rect x="6.5" y="18" width="4.2" height="8" rx="1" fill="#ef4444"/>'
+    '<rect x="13.9" y="12" width="4.2" height="14" rx="1" fill="#60a5fa"/>'
+    '<rect x="21.3" y="6" width="4.2" height="20" rx="1" fill="#10b981"/>'
     '</svg>'
 )
-BG_VOID = "#05070a"
-CARD_BG = "#0b0f17"
-CARD_ALT = "#0f1521"
-BORDER = "#1e293b"
-GRID_LINE = "#131c2b"
-TEXT_MAIN = "#e2e8f0"
-TEXT_MUTED = "#64748b"
-BULL = "#10b981"       # Emerald green (+GEX / Bull / Buy)
-BULL_BRIGHT = "#00e676"
-BEAR = "#f43f5e"       # Rose red (-GEX / Bear / Sell)
-BEAR_BRIGHT = "#ff1744"
-AMBER = "#f59e0b"      # Zero-Gamma Flip / Charm
-CYAN = "#06b6d4"       # Vanna / Expected Move
-VIOLET = "#8b5cf6"     # Volga / Surface highlight
-WHITE = "#f8fafc"
+BG_VOID = "#0a0e14"
+CARD_BG = "#11161f"
+CARD_ALT = "#151c27"
+BORDER = "#1f2937"
+GRID_LINE = "#18202c"
+TEXT_MAIN = "#e5e7eb"
+TEXT_MUTED = "#6b7280"
+BULL = "#10b981"
+BULL_BRIGHT = "#10b981"
+BEAR = "#ef4444"
+BEAR_BRIGHT = "#ef4444"
+AMBER = "#d97706"
+CYAN = "#60a5fa"
+VIOLET = "#818cf8"
+WHITE = "#f3f4f6"
 
 SCANNER_ASSETS: List[Tuple[str, str]] = [
     ("NIFTY", "^NSEI"),
@@ -104,11 +140,11 @@ st.set_page_config(
     page_title="GEX TERMINAL",
     page_icon=FAVICON_SVG,
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 # ---------------------------------------------------------------------------
-# Smooth Dark Terminal CSS
+# Clean, Consistent Terminal Grid CSS
 # ---------------------------------------------------------------------------
 TERMINAL_CSS = f"""
 <style>
@@ -118,26 +154,38 @@ TERMINAL_CSS = f"""
     --bg: {BG_VOID};
     --card: {CARD_BG};
     --card-alt: {CARD_ALT};
-    --border: {BORDER};
+    --border: #1e2329;
     --text: {TEXT_MAIN};
     --muted: {TEXT_MUTED};
     --bull: {BULL_BRIGHT};
     --bear: {BEAR_BRIGHT};
     --amber: {AMBER};
-    --cyan: {CYAN};
-    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --accent: {CYAN};
 }}
 
-@keyframes termFadeIn {{
-    from {{ opacity: 0; transform: translateY(3px); }}
-    to {{ opacity: 1; transform: translateY(0); }}
-}}
-
-html, body, .stApp, [class*="css"], div, span, p, label, input, select, button, table, th, td {{
-    font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace !important;
-    font-variant-numeric: tabular-nums !important;
+/* Typography scoped strictly to text containers */
+html, body, .stApp,
+.stMarkdown p, .stMarkdown span, .stMarkdown li,
+h1, h2, h3, h4, table, th, td, input, textarea,
+.brand-row, .brand-row span, .ticker-strip, .ticker-strip div,
+.regime-bar, .regime-bar span, .phdr, .phdr span,
+.itbl, .itbl th, .itbl td, .tick-val, .tick-lbl, .tick-sub, .sb-hdr {{
+    font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+}}
+
+/* Preserve Streamlit Material Symbols icons */
+span[data-testid="stIconMaterial"],
+.material-symbols-rounded,
+.material-symbols-outlined,
+.material-icons,
+button[kind="header"] span,
+[data-testid="stExpanderToggleIcon"],
+[data-testid="collapsedControl"] span,
+[data-testid="stSidebarCollapseButton"] span {{
+    font-family: "Material Symbols Rounded", "Material Icons" !important;
+    font-variant-numeric: normal !important;
 }}
 
 .stApp {{
@@ -145,269 +193,217 @@ html, body, .stApp, [class*="css"], div, span, p, label, input, select, button, 
     color: {TEXT_MAIN} !important;
 }}
 
-/* Completely hide Streamlit default header, toolbar, menu, footer & decoration */
-#MainMenu,
-header[data-testid="stHeader"],
-footer,
-[data-testid="stFooter"],
-[data-testid="stToolbar"],
-[data-testid="stDecoration"],
-[data-testid="stStatusWidget"] {{
+/* Hide Streamlit chrome cleanly while keeping sidebar expand button usable */
+#MainMenu, footer, [data-testid="stFooter"], [data-testid="stDecoration"],
+[data-testid="stStatusWidget"], [data-testid="stToolbar"] {{
     visibility: hidden !important;
     display: none !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
+}}
+header[data-testid="stHeader"] {{
+    background: transparent !important;
+    height: 2rem !important;
 }}
 
-/* Tight top/side workspace padding */
+/* Global container reset */
 .block-container {{
-    padding-top: 0.6rem !important;
-    padding-left: 0.8rem !important;
-    padding-right: 0.8rem !important;
-    padding-bottom: 0.6rem !important;
+    padding: 0.6rem 0.8rem 0.8rem 0.8rem !important;
     max-width: 100% !important;
+    box-sizing: border-box !important;
 }}
 div[data-testid="stHorizontalBlock"] {{
-    gap: 0.55rem !important;
-    align-items: stretch !important;
-}}
-div[data-testid="stColumn"] {{
-    display: flex !important;
-    flex-direction: column !important;
+    gap: 8px !important;
 }}
 div[data-testid="stVerticalBlock"] {{
-    gap: 0.42rem !important;
+    gap: 6px !important;
+}}
+
+/* Identical panel cards (st.container(border=True, height=520)) */
+div[data-testid="stVerticalBlockBorderWrapper"] {{
+    background-color: {CARD_BG} !important;
+    border: 1px solid #1e2329 !important;
+    border-radius: 4px !important;
+    padding: 10px 12px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
 }}
 
 /* Sidebar */
 section[data-testid="stSidebar"] {{
-    background: linear-gradient(180deg, #0b1019 0%, #070a10 100%) !important;
-    border-right: 1px solid {BORDER} !important;
+    background-color: {CARD_BG} !important;
+    border-right: 1px solid #1e2329 !important;
     width: 268px !important;
 }}
 section[data-testid="stSidebar"] .block-container {{
-    padding: 0.85rem 0.85rem !important;
+    padding: 0.8rem !important;
 }}
 
-/* Custom Dark Scrollbar */
+/* Dark scrollbar */
 ::-webkit-scrollbar {{
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
 }}
 ::-webkit-scrollbar-track {{
     background: {BG_VOID};
 }}
 ::-webkit-scrollbar-thumb {{
-    background: #1e293b;
-    border-radius: 999px;
-    transition: background 0.2s var(--ease);
-}}
-::-webkit-scrollbar-thumb:hover {{
-    background: #334155;
+    background: #252c36;
+    border-radius: 3px;
 }}
 
-/* Inputs & Buttons */
+/* Inputs & buttons */
 div[data-baseweb="select"] > div, input[type="number"], input[type="text"] {{
     background-color: {CARD_ALT} !important;
-    border: 1px solid {BORDER} !important;
+    border: 1px solid #1e2329 !important;
     color: {TEXT_MAIN} !important;
     font-size: 11px !important;
-    border-radius: 5px !important;
-    transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease) !important;
+    border-radius: 4px !important;
 }}
-div[data-baseweb="select"] > div:hover, input[type="number"]:focus, input[type="text"]:focus {{
-    border-color: #334155 !important;
-    box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.2) !important;
-}}
-.stButton > button, .stDownloadButton > button {{
-    background: linear-gradient(180deg, #111827 0%, #0d1320 100%) !important;
+.stButton > button {{
+    background-color: {CARD_ALT} !important;
     color: {TEXT_MAIN} !important;
-    border: 1px solid {BORDER} !important;
-    border-radius: 5px !important;
+    border: 1px solid #1e2329 !important;
+    border-radius: 4px !important;
     font-size: 10.5px !important;
     font-weight: 600 !important;
-    padding: 0.35rem 0.65rem !important;
-    letter-spacing: 0.04em;
+    padding: 0.3rem 0.6rem !important;
     width: 100%;
-    transition: all 0.18s var(--ease) !important;
 }}
-.stButton > button:hover, .stDownloadButton > button:hover {{
-    border-color: rgba(6, 182, 212, 0.7) !important;
+.stButton > button:hover {{
+    border-color: {CYAN} !important;
     color: {CYAN} !important;
-    background: linear-gradient(180deg, #0f1f2e 0%, #0c1724 100%) !important;
-    transform: translateY(-1px);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-}}
-.stButton > button:active, .stDownloadButton > button:active {{
-    transform: translateY(0px);
 }}
 
-/* Tighter Tab Bar with crisp bottom-border active states */
+/* Clean underline tab bar */
 div[data-testid="stTabs"] [role="tablist"] {{
     background: transparent !important;
     border: none !important;
-    border-bottom: 1px solid {BORDER} !important;
+    border-bottom: 1px solid #1e2329 !important;
     border-radius: 0 !important;
-    padding: 0 2px !important;
+    padding: 0 !important;
     gap: 18px !important;
     margin-bottom: 8px !important;
 }}
 div[data-testid="stTabs"] button[role="tab"] {{
     font-size: 10.5px !important;
     font-weight: 600 !important;
-    letter-spacing: 0.06em !important;
+    letter-spacing: 0.05em !important;
     text-transform: uppercase !important;
     color: {TEXT_MUTED} !important;
-    padding: 6px 2px 7px 2px !important;
+    padding: 5px 2px 6px 2px !important;
     border: none !important;
     border-bottom: 2px solid transparent !important;
     border-radius: 0 !important;
     background: transparent !important;
-    margin-bottom: -1px !important;
-    transition: color 0.16s var(--ease), border-color 0.16s var(--ease) !important;
-}}
-div[data-testid="stTabs"] button[role="tab"]:hover {{
-    color: {TEXT_MAIN} !important;
-    border-bottom-color: #334155 !important;
 }}
 div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{
     color: {CYAN} !important;
-    background: transparent !important;
     border-bottom: 2px solid {CYAN} !important;
 }}
 div[data-testid="stTabs"] [data-baseweb="tab-highlight"],
 div[data-testid="stTabs"] [data-baseweb="tab-border"] {{
     display: none !important;
 }}
-div[data-testid="stTabs"] [role="tabpanel"] {{
-    animation: termFadeIn 0.2s var(--ease);
-    padding-top: 2px !important;
-}}
 
-/* Compact Panel 4 Radio Filter Pills (no radio circles) */
-div[data-testid="stRadio"] {{
-    margin: 0 !important;
-    padding: 0 !important;
-}}
+/* Single-row Strike Matrix filter pills (no wrap, no circles) */
 div[data-testid="stRadio"] > div,
 div[role="radiogroup"] {{
     display: flex !important;
     flex-direction: row !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     gap: 4px !important;
-    margin: 0 !important;
-    padding: 2px 0 !important;
+    overflow-x: auto !important;
 }}
 div[data-testid="stRadio"] label,
 div[role="radiogroup"] label {{
     background-color: {CARD_ALT} !important;
-    border: 1px solid {BORDER} !important;
+    border: 1px solid #1e2329 !important;
     border-radius: 3px !important;
     padding: 2px 6px !important;
     margin: 0 !important;
-    font-size: 11px !important;
+    font-size: 10px !important;
     line-height: 1.25 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
     color: {TEXT_MUTED} !important;
     cursor: pointer !important;
     min-height: 0 !important;
-    gap: 0 !important;
-    transition: all 0.14s var(--ease) !important;
-}}
-div[data-testid="stRadio"] label:hover,
-div[role="radiogroup"] label:hover {{
-    border-color: #334155 !important;
-    color: {TEXT_MAIN} !important;
 }}
 div[data-testid="stRadio"] label:has(input:checked),
 div[role="radiogroup"] label:has(input:checked) {{
     border-color: {CYAN} !important;
     color: {CYAN} !important;
-    background-color: rgba(6, 182, 212, 0.12) !important;
+    background-color: rgba(96, 165, 250, 0.12) !important;
 }}
 div[data-testid="stRadio"] label p,
 div[role="radiogroup"] label p {{
-    font-size: 11px !important;
+    font-size: 10px !important;
     line-height: 1.2 !important;
+    white-space: nowrap !important;
     margin: 0 !important;
 }}
 div[data-testid="stRadio"] label > div:first-child,
 div[data-testid="stRadio"] label input[type="radio"],
 div[role="radiogroup"] label > div:first-child {{
     display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
 }}
 
-/* Top Brand Bar & Ticker Strip */
+/* Top brand bar, KPI strip, regime bar */
 .brand-row {{
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: linear-gradient(90deg, #0c1220 0%, #0b0f17 65%, #090d14 100%);
-    border: 1px solid {BORDER};
-    border-radius: 7px;
-    padding: 7px 12px;
+    background: {CARD_BG};
+    border: 1px solid #1e2329;
+    border-radius: 4px;
+    padding: 8px 12px;
     margin-bottom: 6px;
-    font-size: 10.5px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    box-sizing: border-box;
 }}
 .brand-left {{
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     min-width: 0;
 }}
 .brand-title {{
-    font-weight: 700;
+    font-weight: 600;
     color: {WHITE};
-    letter-spacing: 0.07em;
-    font-size: 12.5px;
-    line-height: 1;
+    letter-spacing: 0.06em;
+    font-size: 12px;
 }}
 .brand-meta {{
     color: {TEXT_MUTED};
     font-size: 10px;
     padding-left: 8px;
-    border-left: 1px solid {BORDER};
+    border-left: 1px solid #1e2329;
     white-space: nowrap;
 }}
 .badge {{
     display: inline-flex;
     align-items: center;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 9px;
-    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 3px;
+    font-size: 9.5px;
+    font-weight: 600;
     letter-spacing: 0.05em;
-    margin-left: 5px;
-    line-height: 1.3;
 }}
-.b-live {{ background: rgba(16,185,129,0.14); color: {BULL_BRIGHT}; border: 1px solid rgba(16,185,129,0.38); }}
-.b-closed {{ background: rgba(245,158,11,0.12); color: {AMBER}; border: 1px solid rgba(245,158,11,0.38); }}
-.b-info {{ background: rgba(6,182,212,0.12); color: {CYAN}; border: 1px solid rgba(6,182,212,0.35); }}
+.b-live {{ background: rgba(16,185,129,0.12); color: {BULL}; border: 1px solid rgba(16,185,129,0.35); }}
+.b-closed {{ background: rgba(217,119,6,0.12); color: {AMBER}; border: 1px solid rgba(217,119,6,0.35); }}
 
 .ticker-strip {{
     display: grid;
     grid-template-columns: repeat(8, 1fr);
     gap: 6px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }}
 .tick-cell {{
-    background: linear-gradient(180deg, #0d1320 0%, #090d14 100%);
-    border: 1px solid {BORDER};
-    border-radius: 6px;
-    padding: 7px 10px;
+    background: {CARD_BG};
+    border: 1px solid #1e2329;
+    border-radius: 4px;
+    padding: 8px 10px;
     min-width: 0;
-    transition: border-color 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
-}}
-.tick-cell:hover {{
-    border-color: #334155;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    box-sizing: border-box;
 }}
 .tick-lbl {{
     font-size: 8.5px;
@@ -417,12 +413,11 @@ div[role="radiogroup"] label > div:first-child {{
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-bottom: 2px;
 }}
 .tick-val {{
     font-size: 15px;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.25;
     color: {WHITE};
     white-space: nowrap;
 }}
@@ -432,20 +427,32 @@ div[role="radiogroup"] label > div:first-child {{
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-top: 2px;
 }}
 
-/* Panel Headers */
+.regime-bar {{
+    background: {CARD_BG};
+    border: 1px solid #1e2329;
+    border-left: 3px solid {AMBER};
+    border-radius: 4px;
+    padding: 6px 12px;
+    margin-bottom: 6px;
+    font-size: 10.5px;
+    color: #cbd5e1;
+    box-sizing: border-box;
+}}
+.regime-bar.bull-bar {{ border-left-color: {BULL}; }}
+.regime-bar.bear-bar {{ border-left-color: {BEAR}; }}
+
+/* Uniform panel header & compact tables */
 .phdr {{
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: linear-gradient(180deg, #101725 0%, #0c121d 100%);
-    border: 1px solid {BORDER};
-    border-radius: 6px 6px 0 0;
-    padding: 5px 9px;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #1e2329;
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: {TEXT_MAIN};
@@ -456,14 +463,13 @@ div[role="radiogroup"] label > div:first-child {{
     font-weight: 500;
 }}
 
-/* Dense Dark Tables */
 .itbl-wrap {{
-    background: {CARD_BG};
-    border: 1px solid {BORDER};
-    border-top: none;
-    border-radius: 0 0 6px 6px;
+    background: {BG_VOID};
+    border: 1px solid #1e2329;
+    border-radius: 3px;
     overflow-x: auto;
     overflow-y: auto;
+    box-sizing: border-box;
 }}
 .itbl {{
     width: 100%;
@@ -481,32 +487,31 @@ div[role="radiogroup"] label > div:first-child {{
     letter-spacing: 0.05em;
     text-transform: uppercase;
     padding: 5px 6px;
-    border-bottom: 1px solid {BORDER};
+    border-bottom: 1px solid #1e2329;
     text-align: right;
     white-space: nowrap;
 }}
 .itbl thead th:first-child {{ text-align: left; }}
 .itbl tbody td {{
     padding: 5px 6px;
-    border-bottom: 1px solid #111827;
+    border-bottom: 1px solid #161b22;
     text-align: right;
     white-space: nowrap;
-    transition: background 0.14s var(--ease);
 }}
 .itbl tbody td:first-child {{ text-align: left; font-weight: 600; }}
 .itbl tbody tr:hover td {{ background: rgba(30, 41, 59, 0.35); }}
 
-.pos {{ color: {BULL_BRIGHT} !important; }}
-.neg {{ color: {BEAR_BRIGHT} !important; }}
+.pos {{ color: {BULL} !important; }}
+.neg {{ color: {BEAR} !important; }}
 .amb {{ color: {AMBER} !important; }}
 .cyn {{ color: {CYAN} !important; }}
 .vio {{ color: {VIOLET} !important; }}
 .mut {{ color: {TEXT_MUTED} !important; }}
 
 .empty-card {{
-    background: {CARD_BG};
-    border: 1px dashed {BORDER};
-    border-radius: 6px;
+    background: {BG_VOID};
+    border: 1px dashed #1e2329;
+    border-radius: 4px;
     padding: 16px;
     text-align: center;
     color: {TEXT_MUTED};
@@ -520,19 +525,74 @@ div[role="radiogroup"] label > div:first-child {{
     border-left: 2.5px solid {CYAN};
     padding-left: 8px;
     margin: 4px 0 8px 0;
-    line-height: 1.2;
 }}
-/* Smooth rounded Plotly chart containers */
-div[data-testid="stPlotlyChart"] {{
-    border: 1px solid {BORDER};
-    border-radius: 6px;
-    overflow: hidden;
-    background: {CARD_BG};
+.subcard {{
+    background: {BG_VOID};
+    border: 1px solid #1e2329;
+    border-radius: 3px;
+    padding: 8px 10px;
+    box-sizing: border-box;
 }}
-div[data-testid="stDataFrame"] {{
-    border: 1px solid {BORDER};
-    border-radius: 6px;
+
+/* Bloomberg / CNBC-style continuously scrolling option ticker tape */
+@keyframes marqueeTape {{
+    0%   {{ transform: translateX(0%); }}
+    100% {{ transform: translateX(-50%); }}
+}}
+.ticker-tape-wrap {{
+    position: relative;
+    width: 100%;
+    height: 28px;
+    line-height: 28px;
     overflow: hidden;
+    background: #0b0e11;
+    border-top: 1px solid #1e2329;
+    border-bottom: 1px solid #1e2329;
+    margin-bottom: 6px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+}}
+.ticker-tape-track {{
+    display: inline-flex;
+    align-items: center;
+    width: max-content;
+    animation: marqueeTape 120s linear infinite;
+    will-change: transform;
+}}
+.ticker-tape-wrap:hover .ticker-tape-track {{
+    animation-play-state: paused;
+}}
+.tt-item {{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px;
+    color: #d1d5db;
+    white-space: nowrap;
+}}
+.tt-lbl {{
+    color: #94a3b8;
+    font-weight: 600;
+}}
+.tt-up {{
+    color: #0ecb81;
+    font-weight: 600;
+}}
+.tt-dn {{
+    color: #f6465d;
+    font-weight: 600;
+}}
+.tt-meta {{
+    color: #6b7280;
+    font-size: 10px;
+}}
+.tt-sep {{
+    color: #2b3139;
+    font-weight: 400;
+    user-select: none;
 }}
 </style>
 """
@@ -1100,14 +1160,14 @@ def build_price_and_hedge_flow_chart(
 
     fig.update_layout(
         paper_bgcolor=CARD_BG, plot_bgcolor=BG_VOID, height=height,
-        margin=dict(l=14, r=56, t=34, b=26),
+        margin=dict(l=14, r=56, t=30, b=28),
         font=dict(family="JetBrains Mono, Consolas, monospace", size=10, color=TEXT_MAIN),
         hoverlabel=dict(bgcolor="#0f172a", bordercolor="#334155", font=dict(family="JetBrains Mono, Consolas, monospace", size=10, color=WHITE)),
         xaxis_rangeslider_visible=False,
         legend=dict(
-            orientation="h", y=1.06, x=0.0, xanchor="left", yanchor="bottom",
-            font=dict(size=8.5, color="#94a3b8"), bgcolor="rgba(0,0,0,0)",
-            itemwidth=30,
+            orientation="h", y=1.08, x=0.0, xanchor="left", yanchor="bottom",
+            font=dict(size=8, color="#94a3b8"), bgcolor="rgba(0,0,0,0)",
+            itemwidth=30, tracegroupgap=2,
         ),
     )
     for ann in fig.layout.annotations:
@@ -1115,11 +1175,22 @@ def build_price_and_hedge_flow_chart(
             f"{symbol} 5M PRICE · ±1σ BANDS / FLIP / WALLS",
             "DEALER HEDGE-FLOW (₹ Cr FUTURES BUY+ / SELL-)",
         ):
-            ann.font = dict(size=10, color="#cbd5e1")
+            ann.font = dict(size=9.5, color="#cbd5e1")
             ann.x = 0.0
             ann.xanchor = "left"
-    fig.update_xaxes(type="category", gridcolor=GRID_LINE, linecolor=BORDER, tickfont=dict(size=9.5, color="#94a3b8"), row=1, col=1, nticks=7)
-    fig.update_xaxes(type="category", gridcolor=GRID_LINE, linecolor=BORDER, tickfont=dict(size=9.5, color="#94a3b8"), row=2, col=1)
+    fig.update_xaxes(type="category", gridcolor=GRID_LINE, linecolor=BORDER, tickfont=dict(size=9.5, color="#94a3b8"), tickangle=0, row=1, col=1, nticks=7)
+    fig.update_xaxes(
+        type="category",
+        gridcolor=GRID_LINE,
+        linecolor=BORDER,
+        tickfont=dict(size=9.5, color="#94a3b8"),
+        tickangle=0,
+        tickmode="array",
+        tickvals=["-3.0%", "-2.0%", "-1.0%", "+0.0%", "+1.0%", "+2.0%", "+3.0%"],
+        ticktext=["-3%", "-2%", "-1%", "0%", "+1%", "+2%", "+3%"],
+        row=2,
+        col=1,
+    )
     fig.update_yaxes(side="right", gridcolor=GRID_LINE, zerolinecolor=BORDER, linecolor=BORDER, tickfont=dict(size=10, color="#94a3b8"))
     return fig
 
@@ -1267,7 +1338,7 @@ def build_higher_order_greeks_profile(strikes_df: pd.DataFrame, spot: float, str
     ]
 
     fig = make_subplots(
-        rows=5, cols=1, shared_xaxes=True, vertical_spacing=0.045,
+        rows=5, cols=1, shared_xaxes=True, vertical_spacing=0.04,
         subplot_titles=[m[1] for m in metrics],
     )
     strikes = df["strike"].to_numpy(dtype=float)
@@ -1285,8 +1356,8 @@ def build_higher_order_greeks_profile(strikes_df: pd.DataFrame, spot: float, str
         fig.add_vline(x=spot, line_color=WHITE, line_dash="dot", line_width=0.9, opacity=0.75, row=r_idx, col=1)
 
     fig.update_layout(
-        paper_bgcolor=CARD_BG, plot_bgcolor=BG_VOID, height=620,
-        margin=dict(l=54, r=18, t=24, b=30),
+        paper_bgcolor=CARD_BG, plot_bgcolor=BG_VOID, height=700,
+        margin=dict(l=54, r=18, t=22, b=36),
         font=dict(family="JetBrains Mono, Consolas, monospace", size=9, color=TEXT_MAIN),
     )
     for ann in fig.layout.annotations:
@@ -1438,11 +1509,9 @@ with st.sidebar:
 
     c_b1, c_b2 = st.columns(2)
     with c_b1:
-        btn_refresh = st.button("↻ REFRESH")
+        btn_refresh = st.button("REFRESH")
     with c_b2:
-        btn_save = st.button("● SNAPSHOT")
-
-    export_slot = st.container()
+        btn_save = st.button("SNAPSHOT")
 
 if btn_refresh:
     load_vix.clear()
@@ -1481,48 +1550,19 @@ if analysis is None:
     if analysis is not None:
         active_source_badge = "SQLITE FALLBACK" if data_source == "LIVE NSE" else "SQLITE"
 
-# Populate LinkedIn High-Res PNG Export Button in Sidebar
-with export_slot:
-    st.markdown("---")
-    st.markdown('<div class="sb-hdr">LINKEDIN EXPORT</div>', unsafe_allow_html=True)
-    if analysis is not None:
-        if st.button("GENERATE HI-RES PNG"):
-            with st.spinner("Rendering 1600×900 tearsheet (Kaleido)..."):
-                try:
-                    png_bytes = build_linkedin_tearsheet_png(analysis)
-                    st.session_state["last_png"] = png_bytes
-                    st.session_state["last_png_name"] = f"{symbol}_GEX_{now_ist().strftime('%Y%m%d_%H%M')}.png"
-                    st.success("Tearsheet ready.")
-                except Exception as exc:
-                    st.error(f"Kaleido export error: {exc}")
-        if "last_png" in st.session_state:
-            st.download_button(
-                "↓ DOWNLOAD PNG",
-                data=st.session_state["last_png"],
-                file_name=st.session_state.get("last_png_name", f"{symbol}_GEX.png"),
-                mime="image/png",
-            )
-    else:
-        st.caption("Load data to enable PNG export.")
-
-# ---------------------------------------------------------------------------
-# Brand Bar & Top Ticker Strip
+# Brand Bar & Top Ticker Strip (single clean status pill)
 # ---------------------------------------------------------------------------
 db_tel = load_db_telemetry(db_path, symbol)
-mkt_open = is_market_open()
-fb_cnt = int(analysis["summary"].get("iv_fallback_count", 0)) if analysis else 0
+mkt_open, mkt_status_label = get_market_status()
 exp_lbl = analysis["summary"].get("expiry", "—") if analysis else "—"
 
 st.markdown(
     f'<div class="brand-row">'
     f'<div class="brand-left">{BRAND_ICON_SVG}'
     f'<span class="brand-title">GEX & DEALER FLOW TERMINAL</span>'
-    f'<span class="brand-meta">{symbol} · {exp_lbl} · DB:{db_tel["count"]} snaps/{db_tel["days"]}d · {now_ist().strftime("%H:%M:%S IST")}</span></div>'
-    f'<div style="display:inline-flex;align-items:center;">'
-    f'<span class="badge b-info">{active_source_badge}</span>'
-    f'{f"<span class=\"badge b-closed\">VIX-IV FB:{fb_cnt}</span>" if fb_cnt > 0 else ""}'
-    f'<span class="badge {"b-live" if mkt_open else "b-closed"}">{"● NSE OPEN" if mkt_open else "◐ MKT CLOSED"}</span>'
-    f'</div></div>',
+    f'<span class="brand-meta">{symbol} · {exp_lbl} · {now_ist().strftime("%d %b %Y %H:%M IST")}</span></div>'
+    f'<span class="badge {"b-live" if mkt_open else "b-closed"}">● {mkt_status_label}</span>'
+    f'</div>',
     unsafe_allow_html=True,
 )
 
@@ -1532,6 +1572,159 @@ if error_msg:
 if analysis is None:
     st.error("No option chain data loaded from NSE or SQLite. Run `collector.py --once` or verify network access.")
     st.stop()
+
+TAPE_INDICES: List[Tuple[str, str]] = [
+    ("NIFTY 50", "^NSEI"),
+    ("BANKNIFTY", "^NSEBANK"),
+    ("FINNIFTY", "NIFTY_FIN_SERVICE.NS"),
+    ("INDIA VIX", "^INDIAVIX"),
+]
+
+NIFTY_50_SYMBOLS: List[str] = [
+    "ADANIENT.NS", "ADANIPORTS.NS", "APOLLOHOSP.NS", "ASIANPAINT.NS", "AXISBANK.NS",
+    "BAJAJ-AUTO.NS", "BAJFINANCE.NS", "BAJAJFINSV.NS", "BEL.NS", "BHARTIARTL.NS",
+    "BPCL.NS", "BRITANNIA.NS", "CIPLA.NS", "COALINDIA.NS", "DRREDDY.NS",
+    "EICHERMOT.NS", "GRASIM.NS", "HCLTECH.NS", "HDFCBANK.NS", "HDFCLIFE.NS",
+    "HEROMOTOCO.NS", "HINDALCO.NS", "HINDUNILVR.NS", "ICICIBANK.NS", "INDUSINDBK.NS",
+    "INFY.NS", "ITC.NS", "JIOFIN.NS", "JSWSTEEL.NS", "KOTAKBANK.NS",
+    "LT.NS", "M&M.NS", "MARUTI.NS", "NESTLEIND.NS", "NTPC.NS",
+    "ONGC.NS", "POWERGRID.NS", "RELIANCE.NS", "SBILIFE.NS", "SBIN.NS",
+    "SHRIRAMFIN.NS", "SUNPHARMA.NS", "TATACONSUM.NS", "TMPV.NS", "TATASTEEL.NS",
+    "TCS.NS", "TECHM.NS", "TITAN.NS", "TRENT.NS", "ULTRACEMCO.NS",
+    "WIPRO.NS",
+]
+# Keep exactly 50 unique constituents (prefer modern index lineup)
+NIFTY_50_SYMBOLS = [s for s in NIFTY_50_SYMBOLS if s != "BPCL.NS"][:50]
+
+
+@st.cache_data(ttl=180, show_spinner=False)
+def load_tape_quotes() -> List[Tuple[str, float, float]]:
+    """
+    Single batched yfinance download for major NSE indices + all 50 NIFTY constituents.
+    Returns list of (display_label, last_price, day_pct_change).
+    """
+    label_map: Dict[str, str] = {sym: lbl for lbl, sym in TAPE_INDICES}
+    for sym in NIFTY_50_SYMBOLS:
+        label_map[sym] = sym.replace(".NS", "")
+
+    all_tickers = [sym for _, sym in TAPE_INDICES] + NIFTY_50_SYMBOLS
+    results: List[Tuple[str, float, float]] = []
+    try:
+        # period="5d" ensures >=2 trading closes even on weekends/holidays in one fast batch
+        data = yf.download(
+            all_tickers,
+            period="5d",
+            interval="1d",
+            group_by="ticker",
+            threads=True,
+            progress=False,
+            auto_adjust=False,
+        )
+        if data is None or data.empty:
+            return results
+
+        is_multi = isinstance(data.columns, pd.MultiIndex)
+        for sym in all_tickers:
+            try:
+                if is_multi:
+                    if sym not in data.columns.get_level_values(0):
+                        continue
+                    closes = data[sym]["Close"].dropna()
+                else:
+                    closes = data["Close"].dropna()
+                if closes.empty:
+                    continue
+                last_p = float(closes.iloc[-1])
+                if not math.isfinite(last_p) or last_p <= 0:
+                    continue
+                if len(closes) >= 2 and float(closes.iloc[-2]) > 0:
+                    day_pct = (last_p - float(closes.iloc[-2])) / float(closes.iloc[-2]) * 100.0
+                else:
+                    day_pct = 0.0
+                results.append((label_map[sym], last_p, day_pct))
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return results
+
+
+def render_option_ticker_tape(
+    symbol: str,
+    summary: Dict[str, Any],
+    strikes_df: pd.DataFrame,
+    quotes: List[Tuple[str, float, float]],
+) -> str:
+    """Seamless CNBC/Bloomberg marquee: Indices + NIFTY 50 stocks + active index options."""
+    items: List[str] = []
+
+    # 1) Major NSE Indices + all 50 NIFTY constituent stocks
+    for lbl, last_p, day_pct in quotes:
+        dec = 2 if lbl == "INDIA VIX" else (1 if lbl in ("NIFTY 50", "BANKNIFTY", "FINNIFTY") else 2)
+        cls = "tt-up" if day_pct > 0 else ("tt-dn" if day_pct < 0 else "tt-lbl")
+        arrow = "▲" if day_pct > 0 else ("▼" if day_pct < 0 else "")
+        items.append(
+            f'<span class="tt-item">'
+            f'<span class="tt-lbl">{lbl}</span>'
+            f'<span style="color:#f3f4f6;font-weight:600;">{last_p:,.{dec}f}</span>'
+            f'<span class="{cls}">{arrow}{day_pct:+.2f}%</span>'
+            f'</span>'
+        )
+
+    # 2) Active Index Options: Call Wall, Put Wall, ATM CE/PE, and Top 6 |GEX| strikes
+    spot = float(summary.get("spot", 0.0))
+    cw = float(summary.get("call_wall", 0.0))
+    pw = float(summary.get("put_wall", 0.0))
+    cw_gex = float(summary.get("call_wall_gex", 0.0))
+    pw_gex = float(summary.get("put_wall_gex", 0.0))
+
+    items.append(
+        f'<span class="tt-item"><span class="tt-up">{symbol} CW {cw:,.0f}</span>'
+        f'<span class="tt-meta">(+{cw_gex:,.0f} Cr)</span></span>'
+    )
+    items.append(
+        f'<span class="tt-item"><span class="tt-dn">{symbol} PW {pw:,.0f}</span>'
+        f'<span class="tt-meta">({pw_gex:,.0f} Cr)</span></span>'
+    )
+
+    if not strikes_df.empty and spot > 0:
+        atm_idx = (strikes_df["strike"] - spot).abs().idxmin()
+        atm = strikes_df.loc[atm_idx]
+        atm_k = float(atm["strike"])
+        for side, ltp_c, oi_c, cls in [
+            ("CE", "call_ltp", "call_oi", "tt-up"),
+            ("PE", "put_ltp", "put_oi", "tt-dn"),
+        ]:
+            items.append(
+                f'<span class="tt-item"><span class="{cls}">ATM {atm_k:,.0f} {side}</span>'
+                f'<span>₹{float(atm.get(ltp_c, 0.0)):,.1f}</span>'
+                f'<span class="tt-meta">({_fmt_oi(atm.get(oi_c, 0))})</span></span>'
+            )
+
+        top_df = strikes_df.assign(_ag=strikes_df["net_gex"].abs()).nlargest(6, "_ag")
+        for r in top_df.itertuples():
+            is_call = float(r.call_gex) >= abs(float(r.put_gex))
+            if is_call:
+                side, cls = "CE", "tt-up"
+                ltp_v, oi_v = float(r.call_ltp), int(r.call_oi)
+            else:
+                side, cls = "PE", "tt-dn"
+                ltp_v, oi_v = float(r.put_ltp), int(r.put_oi)
+            items.append(
+                f'<span class="tt-item"><span class="{cls}">{float(r.strike):,.0f} {side}</span>'
+                f'<span>₹{ltp_v:,.1f}</span>'
+                f'<span class="tt-meta">({_fmt_oi(oi_v)})</span></span>'
+            )
+
+    sep = '<span class="tt-sep">│</span>'
+    single_run = sep.join(items) + sep
+    # Duplicate inside track so translateX(0% -> -50%) loops seamlessly with zero gap
+    return (
+        f'<div class="ticker-tape-wrap">'
+        f'<div class="ticker-tape-track">{single_run}{single_run}</div>'
+        f'</div>'
+    )
+
 
 s = analysis["summary"]
 strikes_df = analysis["strikes_df"]
@@ -1543,6 +1736,10 @@ net_gex = float(s["total_net_gex"])
 rr25 = s.get("rr_25d")
 vix_val = float(s["india_vix"])
 em_1s = float(s["em_1s"])
+
+# Continuously scrolling option + NIFTY 50 ticker tape directly beneath header bar
+tape_quotes = load_tape_quotes()
+st.markdown(render_option_ticker_tape(symbol, s, strikes_df, tape_quotes), unsafe_allow_html=True)
 
 if flip is not None and math.isfinite(float(flip)):
     f_dist = spot - float(flip)
@@ -1604,6 +1801,38 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# 1-Line Plain-English Market Regime Bar
+if flip is not None and math.isfinite(float(flip)):
+    is_long_g = spot >= float(flip)
+    regime_cls = "bull-bar" if is_long_g else "bear-bar"
+    regime_word = "LONG GAMMA" if is_long_g else "SHORT GAMMA"
+    regime_color = "pos" if is_long_g else "neg"
+    regime_pos = "above" if is_long_g else "below"
+    regime_effect = (
+        "hedging flows dampen intraday swings and tend to pin price"
+        if is_long_g
+        else "hedging flows may amplify directional moves"
+    )
+    regime_text = (
+        f'<span class="{regime_color}" style="font-weight:700;">{regime_word}</span> '
+        f'{regime_pos} the <b>{float(flip):,.0f}</b> zero-gamma flip — '
+        f'{regime_effect} between the <b>{pw:,.0f}</b> Put Wall and <b>{cw:,.0f}</b> Call Wall.'
+    )
+else:
+    regime_cls = ""
+    regime_text = (
+        f'Dealers show net <span class="{"pos" if net_gex >= 0 else "neg"}" style="font-weight:700;">'
+        f'{"POSITIVE" if net_gex >= 0 else "NEGATIVE"} GAMMA</span> ({net_gex:+,.0f} Cr) with no flip inside ±3% — '
+        f'key range bounded by <b>{pw:,.0f}</b> Put Wall and <b>{cw:,.0f}</b> Call Wall.'
+    )
+
+st.markdown(
+    f'<div class="regime-bar {regime_cls}">'
+    f'<span class="mut" style="font-weight:700;letter-spacing:0.06em;">REGIME · </span>{regime_text}'
+    f'</div>',
+    unsafe_allow_html=True,
+)
+
 # ---------------------------------------------------------------------------
 # 3-Tab Terminal Interface
 # ---------------------------------------------------------------------------
@@ -1615,113 +1844,129 @@ tab1, tab2, tab3 = st.tabs([
 
 # ================= TAB 1: EXECUTION & POSITIONING (4-PANEL) =================
 with tab1:
-    p1, p2, p3, p4 = st.columns([1.08, 0.94, 1.16, 1.22], gap="small")
+    col1, col2, col3, col4 = st.columns([1.0, 1.0, 1.5, 1.3], gap="small", vertical_alignment="top")
 
-    # Panel 1: Intraday & Multi-Day Dealer Gamma Heatmap (total height ≈ 508px)
-    with p1:
-        st.markdown('<div class="phdr"><span>P1 · GAMMA HEATMAP</span><span class="tag">SQLITE · ₹ Cr</span></div>', unsafe_allow_html=True)
-        hm_meta_i, hm_stk_i, hm_lbl_i = load_gamma_heatmap_data(
-            db_path, symbol, mode="INTRADAY",
-            expiry_filter=selected_single_expiry if expiry_mode == "SINGLE" else None,
-        )
-        st.plotly_chart(
-            build_gamma_heatmap(hm_meta_i, hm_stk_i, "ts", f"INTRADAY NET GEX ({hm_lbl_i or '—'}) · W=SPOT", height=250, current_spot=spot, strike_window=strike_window),
-            width="stretch", config={"displayModeBar": False},
-        )
-        hm_meta_d, hm_stk_d, hm_lbl_d = load_gamma_heatmap_data(db_path, symbol, mode="MULTIDAY")
-        st.plotly_chart(
-            build_gamma_heatmap(hm_meta_d, hm_stk_d, "trade_date", f"MULTI-DAY NET GEX ({hm_lbl_d or '0D'}) · ▲PW ▼CW", height=250, current_spot=spot, strike_window=strike_window),
-            width="stretch", config={"displayModeBar": False},
-        )
+    # Panel 1: Intraday & Multi-Day Gamma Heatmaps (locked 520px card)
+    with col1:
+        with st.container(height=520, border=True):
+            st.markdown('<div class="phdr"><span>GAMMA HEATMAP</span><span class="tag">SQLITE · ₹ Cr</span></div>', unsafe_allow_html=True)
+            hm_meta_i, hm_stk_i, hm_lbl_i = load_gamma_heatmap_data(
+                db_path, symbol, mode="INTRADAY",
+                expiry_filter=selected_single_expiry if expiry_mode == "SINGLE" else None,
+            )
+            st.plotly_chart(
+                build_gamma_heatmap(hm_meta_i, hm_stk_i, "ts", f"INTRADAY ({hm_lbl_i or '—'}) · W=SPOT", height=224, current_spot=spot, strike_window=strike_window),
+                use_container_width=True, config={"displayModeBar": False},
+            )
+            hm_meta_d, hm_stk_d, hm_lbl_d = load_gamma_heatmap_data(db_path, symbol, mode="MULTIDAY")
+            st.plotly_chart(
+                build_gamma_heatmap(hm_meta_d, hm_stk_d, "trade_date", f"MULTI-DAY ({hm_lbl_d or '0D'}) · ▲PW ▼CW", height=224, current_spot=spot, strike_window=strike_window),
+                use_container_width=True, config={"displayModeBar": False},
+            )
 
-    # Panel 2: Cross-Market Regime Scanner (aligned to ≈ 508px)
-    with p2:
-        df_scan, scan_ts = load_scanner(vix_val)
-        st.markdown(f'<div class="phdr"><span>P2 · REGIME SCANNER</span><span class="tag">{scan_ts or "5M/15M/1H"}</span></div>', unsafe_allow_html=True)
-        st.markdown(render_scanner_html(df_scan).replace("max-height:310px;", "height:336px;max-height:336px;"), unsafe_allow_html=True)
+    # Panel 2: Cross-Market Regime Scanner (locked 520px card)
+    with col2:
+        with st.container(height=520, border=True):
+            df_scan, scan_ts = load_scanner(vix_val)
+            st.markdown(f'<div class="phdr"><span>REGIME SCANNER</span><span class="tag">{scan_ts or "5M/15M/1H"}</span></div>', unsafe_allow_html=True)
+            st.markdown(render_scanner_html(df_scan).replace("max-height:310px;", "height:292px;max-height:292px;"), unsafe_allow_html=True)
+            st.markdown(
+                f"""
+                <div class="subcard">
+                  <div class="tick-lbl" style="margin-bottom:4px;">Dealer Re-Hedge Flow (₹ Cr Futures)</div>
+                  <table class="itbl">
+                    <tbody>
+                      <tr><td class="mut">-1.0% Move</td><td class="{'pos' if s['flow_dn_10']>=0 else 'neg'}">{s['flow_dn_10']:+,.1f} Cr</td></tr>
+                      <tr><td class="mut">-0.5% Move</td><td class="{'pos' if s['flow_dn_05']>=0 else 'neg'}">{s['flow_dn_05']:+,.1f} Cr</td></tr>
+                      <tr><td class="mut">+0.5% Move</td><td class="{'pos' if s['flow_up_05']>=0 else 'neg'}">{s['flow_up_05']:+,.1f} Cr</td></tr>
+                      <tr><td class="mut">+1.0% Move</td><td class="{'pos' if s['flow_up_10']>=0 else 'neg'}">{s['flow_up_10']:+,.1f} Cr</td></tr>
+                      <tr><td class="mut">Σ Vanna / Charm</td><td class="cyn">{s['total_net_vanna']:+,.1f} / {s['total_net_charm']:+,.1f}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
-        # Dealer Hedge-Flow Summary Card
-        st.markdown(
-            f"""
-            <div class="tick-cell" style="margin-top:4px;height:164px;display:flex;flex-direction:column;justify-content:center;">
-              <div class="tick-lbl">Dealer Re-Hedge Flow (₹ Cr Futures)</div>
-              <table class="itbl" style="margin-top:4px;">
-                <tbody>
-                  <tr><td class="mut">-1.0% Move</td><td class="{'pos' if s['flow_dn_10']>=0 else 'neg'}">{s['flow_dn_10']:+,.1f} Cr</td></tr>
-                  <tr><td class="mut">-0.5% Move</td><td class="{'pos' if s['flow_dn_05']>=0 else 'neg'}">{s['flow_dn_05']:+,.1f} Cr</td></tr>
-                  <tr><td class="mut">+0.5% Move</td><td class="{'pos' if s['flow_up_05']>=0 else 'neg'}">{s['flow_up_05']:+,.1f} Cr</td></tr>
-                  <tr><td class="mut">+1.0% Move</td><td class="{'pos' if s['flow_up_10']>=0 else 'neg'}">{s['flow_up_10']:+,.1f} Cr</td></tr>
-                  <tr><td class="mut">Σ Vanna / Charm</td><td class="cyn">{s['total_net_vanna']:+,.1f} / {s['total_net_charm']:+,.1f}</td></tr>
-                </tbody>
-              </table>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+    # Panel 3: Price & Dealer Hedge-Flow (locked 520px card)
+    with col3:
+        with st.container(height=520, border=True):
+            st.markdown(f'<div class="phdr"><span>{symbol} FLOW & 5M</span><span class="tag">±1σ + HEDGE FLOW</span></div>', unsafe_allow_html=True)
+            df_5m = load_intraday_5m(symbol)
+            st.plotly_chart(
+                build_price_and_hedge_flow_chart(df_5m, s, analysis.get("discrete_flows_df", pd.DataFrame()), symbol, height=454),
+                use_container_width=True, config={"displayModeBar": False},
+            )
 
-    # Panel 3: Spot-Shift Dealer Flow & 5m Price Action (508px)
-    with p3:
-        st.markdown(f'<div class="phdr"><span>P3 · {symbol} FLOW & 5M</span><span class="tag">±1σ + HEDGE FLOW</span></div>', unsafe_allow_html=True)
-        df_5m = load_intraday_5m(symbol)
-        st.plotly_chart(
-            build_price_and_hedge_flow_chart(df_5m, s, analysis.get("discrete_flows_df", pd.DataFrame()), symbol, height=508),
-            width="stretch", config={"displayModeBar": False},
-        )
+    # Panel 4: Strike Matrix (locked 520px card)
+    with col4:
+        with st.container(height=520, border=True):
+            st.markdown('<div class="phdr"><span>STRIKE MATRIX</span><span class="tag">SORTABLE</span></div>', unsafe_allow_html=True)
+            matrix_filter = st.radio(
+                "Matrix Filter",
+                ["Top |GEX|", "Unusual ΔOI", "Vanna Exposure", "Charm Pinning", "Volga"],
+                horizontal=True,
+                label_visibility="collapsed",
+            )
+            mdf = strikes_df.copy()
+            mdf["total_doi"] = mdf["call_oi_chg"].abs() + mdf["put_oi_chg"].abs()
+            mdf["avg_iv"] = (mdf["call_iv"] + mdf["put_iv"]) / 2.0
 
-    # Panel 4: Interactive Option Flow & Strike Matrix (Sortable Dataframe)
-    with p4:
-        st.markdown('<div class="phdr"><span>P4 · STRIKE MATRIX</span><span class="tag">SORTABLE</span></div>', unsafe_allow_html=True)
-        matrix_filter = st.radio(
-            "Matrix Filter",
-            ["Top |GEX|", "Unusual ΔOI", "Vanna Exposure", "Charm Pinning", "Volga"],
-            horizontal=True,
-            label_visibility="collapsed",
-        )
-        mdf = strikes_df.copy()
-        mdf["total_doi"] = mdf["call_oi_chg"].abs() + mdf["put_oi_chg"].abs()
-        mdf["avg_iv"] = (mdf["call_iv"] + mdf["put_iv"]) / 2.0
+            if matrix_filter == "Top |GEX|":
+                mdf = mdf.assign(_k=mdf["net_gex"].abs()).sort_values("_k", ascending=False).head(30)
+                disp_cols = ["strike", "net_gex", "call_gex", "put_gex", "call_oi", "put_oi", "avg_iv"]
+            elif matrix_filter == "Unusual ΔOI":
+                mdf = mdf.sort_values("total_doi", ascending=False).head(30)
+                disp_cols = ["strike", "call_oi_chg", "put_oi_chg", "call_oi", "put_oi", "net_gex", "avg_iv"]
+            elif matrix_filter == "Vanna Exposure":
+                mdf = mdf.assign(_k=mdf["net_vanna"].abs()).sort_values("_k", ascending=False).head(30)
+                disp_cols = ["strike", "net_vanna", "net_gex", "call_iv", "put_iv", "call_oi", "put_oi"]
+            elif matrix_filter == "Charm Pinning":
+                mdf = mdf.assign(_k=mdf["net_charm"].abs()).sort_values("_k", ascending=False).head(30)
+                disp_cols = ["strike", "net_charm", "net_gex", "call_oi", "put_oi", "avg_iv"]
+            else:  # Volga
+                mdf = mdf.assign(_k=mdf["net_volga"].abs()).sort_values("_k", ascending=False).head(30)
+                disp_cols = ["strike", "net_volga", "net_vanna", "net_gex", "avg_iv", "call_oi", "put_oi"]
 
-        if matrix_filter == "Top |GEX|":
-            mdf = mdf.assign(_k=mdf["net_gex"].abs()).sort_values("_k", ascending=False).head(30)
-            disp_cols = ["strike", "net_gex", "call_gex", "put_gex", "call_oi", "put_oi", "avg_iv"]
-        elif matrix_filter == "Unusual ΔOI":
-            mdf = mdf.sort_values("total_doi", ascending=False).head(30)
-            disp_cols = ["strike", "call_oi_chg", "put_oi_chg", "call_oi", "put_oi", "net_gex", "avg_iv"]
-        elif matrix_filter == "Vanna Exposure":
-            mdf = mdf.assign(_k=mdf["net_vanna"].abs()).sort_values("_k", ascending=False).head(30)
-            disp_cols = ["strike", "net_vanna", "net_gex", "call_iv", "put_iv", "call_oi", "put_oi"]
-        elif matrix_filter == "Charm Pinning":
-            mdf = mdf.assign(_k=mdf["net_charm"].abs()).sort_values("_k", ascending=False).head(30)
-            disp_cols = ["strike", "net_charm", "net_gex", "call_oi", "put_oi", "avg_iv"]
-        else:  # Volga
-            mdf = mdf.assign(_k=mdf["net_volga"].abs()).sort_values("_k", ascending=False).head(30)
-            disp_cols = ["strike", "net_volga", "net_vanna", "net_gex", "avg_iv", "call_oi", "put_oi"]
-
-        rename_map = {
-            "strike": "Strike", "net_gex": "NetGEX", "call_gex": "CE_GEX", "put_gex": "PE_GEX",
-            "net_vanna": "Vanna", "net_charm": "Charm", "net_volga": "Volga",
-            "call_oi": "CE_OI", "put_oi": "PE_OI", "call_oi_chg": "CE_ΔOI", "put_oi_chg": "PE_ΔOI",
-            "call_iv": "CE_IV", "put_iv": "PE_IV", "avg_iv": "IV%",
-        }
-        view_df = mdf[disp_cols].rename(columns=rename_map)
-        st.dataframe(
-            view_df,
-            width="stretch",
-            height=472,
-            hide_index=True,
-            column_config={
-                "Strike": st.column_config.NumberColumn(format="%.0f"),
-                "NetGEX": st.column_config.NumberColumn(format="%+.1f"),
-                "CE_GEX": st.column_config.NumberColumn(format="%+.1f"),
-                "PE_GEX": st.column_config.NumberColumn(format="%+.1f"),
-                "Vanna": st.column_config.NumberColumn(format="%+.2f"),
-                "Charm": st.column_config.NumberColumn(format="%+.2f"),
-                "Volga": st.column_config.NumberColumn(format="%+.3f"),
-                "IV%": st.column_config.NumberColumn(format="%.1f"),
-                "CE_IV": st.column_config.NumberColumn(format="%.1f"),
-                "PE_IV": st.column_config.NumberColumn(format="%.1f"),
-            },
-        )
+            rename_map = {
+                "strike": "Strike",
+                "net_gex": "Net GEX",
+                "call_gex": "Call GEX",
+                "put_gex": "Put GEX",
+                "net_vanna": "Vanna",
+                "net_charm": "Charm",
+                "net_volga": "Volga",
+                "call_oi": "Call OI",
+                "put_oi": "Put OI",
+                "call_oi_chg": "Call ΔOI",
+                "put_oi_chg": "Put ΔOI",
+                "call_iv": "Call IV",
+                "put_iv": "Put IV",
+                "avg_iv": "IV %",
+            }
+            view_df = mdf[disp_cols].rename(columns=rename_map)
+            st.dataframe(
+                view_df,
+                use_container_width=True,
+                height=422,
+                hide_index=True,
+                column_config={
+                    "Strike": st.column_config.NumberColumn(format="%.0f", width="small"),
+                    "Net GEX": st.column_config.NumberColumn(format="%+.0f", width="small"),
+                    "Call GEX": st.column_config.NumberColumn(format="%+.0f", width="small"),
+                    "Put GEX": st.column_config.NumberColumn(format="%+.0f", width="small"),
+                    "Call OI": st.column_config.NumberColumn(format="localized", width="small"),
+                    "Put OI": st.column_config.NumberColumn(format="localized", width="small"),
+                    "Call ΔOI": st.column_config.NumberColumn(format="%+d", width="small"),
+                    "Put ΔOI": st.column_config.NumberColumn(format="%+d", width="small"),
+                    "Vanna": st.column_config.NumberColumn(format="%+.1f", width="small"),
+                    "Charm": st.column_config.NumberColumn(format="%+.1f", width="small"),
+                    "Volga": st.column_config.NumberColumn(format="%+.2f", width="small"),
+                    "IV %": st.column_config.NumberColumn(format="%.1f", width="small"),
+                    "Call IV": st.column_config.NumberColumn(format="%.1f", width="small"),
+                    "Put IV": st.column_config.NumberColumn(format="%.1f", width="small"),
+                },
+            )
 
 # ================= TAB 2: VOL SURFACE & SKEW TERM STRUCTURE =================
 with tab2:
@@ -1777,7 +2022,17 @@ with tab2:
 
     if not term_df.empty:
         st.markdown('<div class="phdr"><span>TERM STRUCTURE METRICS</span><span class="tag">ATM IV · 25Δ RISK REVERSAL · 25Δ BUTTERFLY</span></div>', unsafe_allow_html=True)
-        st.dataframe(term_df, width="stretch", hide_index=True)
+        term_disp = term_df.copy()
+        if "dte" in term_disp.columns:
+            term_disp["dte"] = term_disp["dte"].round(1)
+        st.dataframe(
+            term_disp,
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "dte": st.column_config.NumberColumn("dte", format="%.1f"),
+            },
+        )
 
 # ================= TAB 3: HIGHER-ORDER GREEKS PROFILE =======================
 with tab3:
