@@ -1,0 +1,45 @@
+# Python virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables & secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Local temp files & SQLite WAL sidecar files
+*.tmp
+*.temp
+*.log
+*.swp
+*.db-wal
+*.db-shm
+*.db-journal
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Keep gex_history.db as initial fallback snapshot for Streamlit Community Cloud
+!gex_history.db
+
+# Exclude unrelated Colab webpage assets in this folder
+*.html
+*.download
+*.css
+*.png
+cb=gapi*
+m=*
+rs=*
